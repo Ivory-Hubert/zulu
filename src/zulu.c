@@ -38,13 +38,13 @@ int main(int argc, char **argv) {
     else if (strcmp(argv[1], "-H") == 0 ||
              strcmp(argv[1], "--help") == 0) {
 
-        stdout_ui(SHOW_HELP, NULL);
+        stdoutUI(SHOW_HELP, NULL);
         return 0;
     }
     else if (strcmp(argv[1], "-V") == 0 ||
              strcmp(argv[1], "--version") == 0) {
 
-        stdout_ui(SHOW_VER, NULL);
+        stdoutUI(SHOW_VER, NULL);
         return 0;    
     }
 

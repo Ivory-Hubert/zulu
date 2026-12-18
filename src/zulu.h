@@ -62,7 +62,6 @@ extern clock_t beginning;
 extern char biggest[1024];
 extern char smallest[1024];
 
-
 struct fileParam {
     u64 file_count;
     u64 folder_count;
@@ -109,7 +108,6 @@ void humanOutput(struct humanParam *hpp, size_t size);
 void fileData(const char *path);
 
 // ui.c
-void stdout_ui(int mode, const char *path);
+void stdoutUI(int mode, const char *path);
 void display(struct displayParam *dpp, int timer_ms);
 void liteDisplay(struct displayParam *dpp, int timer_ms);
-

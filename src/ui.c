@@ -8,8 +8,8 @@
 
 #include "zulu.h"
 
-static const char usage[] = 
-    "Usage: zulu [MODE] [OPTIONS] [[PATH] <bytes>]\n"
+static const char usage[] =
+    "Usage: zulu [mode] [options] [arguments]\n"
     "\n"
     "Modes:\n"            
     "    -s  [PATH]     Summary of the current or provided directory\n"
@@ -17,14 +17,14 @@ static const char usage[] =
     "        --ls   Also list the files/directories counted\n"
     "        --lsu  Directory list with converted file sizes\n"
     "    -l  [PATH]     List the current or chosen directory in a table format,\n"
-    "                   when piped outputs with no conversion and formatting\n"
+    "                    when piped outputs with no conversion and formatting\n"
     "        -h     Convert and print sizes in a more human readable way\n"
     "\n"
     "Standalone:\n"
     "    -a             Default minimal display, but in allocated sizes\n"
     "    -c  <bytes>    Convert provided bytes and display results\n"
     "    -f  <PATH>     Detailed file stats, for a CWD file or provided file path\n"
-    "    -H, --help     Display this help message and exit\n"
+    "    -H, --help     Display this message and exit\n"
     "    -V, --version  Display version number and exit\n"
     "\n"
     "Global options:\n"
@@ -46,7 +46,7 @@ static const char version[] =
     "<https://www.gnu.org/licenses/gpl-3.0.html>\n";
 
 
-void stdout_ui(int mode, const char* path) {
+void stdoutUI(int mode, const char* path) {
 
     if (mode == SHOW_VER) {
         printf("%s", version);
@@ -59,7 +59,7 @@ void stdout_ui(int mode, const char* path) {
 
         if (list_files)
             printf("\n======= %sList%s =======\n", CYAN, RESET);
-            
+        
     }
     else if (mode == SHOW_LIST_UI) {
         printf("Listing: %s\n\n", path);
@@ -67,10 +67,7 @@ void stdout_ui(int mode, const char* path) {
         if (!is_piped) {
             printf("  Sizes     | Files\n");
             printf(" ------     |------\n");
-        }
-        
-    } else {
-        return;
+        }    
     }
 }
 
@@ -164,9 +161,9 @@ void display(struct displayParam *dpp, int timer_ms) {
     }
     
 
-    printf("\nFiles:   %s%lu%s",
+    printf("\nFiles: %s%lu%s",
         CYAN, dpp->file_count, RESET);
-    printf("\nFolders: %s%lu%s\n",
+    printf("\nDirs:  %s%lu%s\n",
         CYAN, dpp->folder_count, RESET);
 
         
@@ -214,8 +211,8 @@ void liteDisplay(struct displayParam *dpp, int timer_ms) {
     }
 
     
-    printf("\nFiles:   %lu", dpp->file_count);
-    printf("\nFolders: %lu\n", dpp->folder_count);
+    printf("\nFiles: %lu", dpp->file_count);
+    printf("\nDirs:  %lu\n", dpp->folder_count);
     
     if (timer_ms > 0) {
         printf("\n%s (%d ms)\n", mode, timer_ms);

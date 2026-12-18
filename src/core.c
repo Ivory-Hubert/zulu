@@ -20,7 +20,7 @@ int searchFolder(int ui_mode, const char *path) {
         perror("zulu> error");
         return 0;
     } else {
-        stdout_ui(ui_mode, path);
+        stdoutUI(ui_mode, path);
     }
 
     char full_path[4096];
@@ -134,7 +134,7 @@ int searchFolder(int ui_mode, const char *path) {
 void sizeMath(struct fileParam *fpp) {
     struct displayParam dpp = { 0 };
     
-    dpp.file_count = fpp->file_count;
+    dpp.file_count   = fpp->file_count;
     dpp.folder_count = fpp->folder_count;
 
     if (show_blocks) {
@@ -336,4 +336,3 @@ void fileData(const char *path) {
         (intmax_t)st.st_blocks);
     
 }
-
