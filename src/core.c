@@ -91,8 +91,8 @@ int searchFolder(int ui_mode, const char *path) {
                     struct humanParam hpp = { 0 };
                     humanOutput(&hpp, size);
 
-                    printf("%s%-4lu %-4s%s%s\n",
-                        hpp.color, hpp.convert,
+                    printf("%s%-4llu %-4s%s%s\n",
+                        hpp.color, (unsigned long long)hpp.convert,
                         hpp.unit, de->d_name, RESET);
                         
                 } else {
@@ -103,19 +103,19 @@ int searchFolder(int ui_mode, const char *path) {
 
         if (byte_list) {
             if (is_piped) {
-                printf("%s|%lu\n", de->d_name, size);
+                printf("%s|%zu\n", de->d_name, size);
                 
             } else {
                 if (human_sizes) {
                     struct humanParam hpp = { 0 };
                     humanOutput(&hpp, size);
 
-                    printf(" - %s%-4lu %-4s%s| %s%s%s\n",
-                        hpp.color, hpp.convert, hpp.unit, RESET,
+                    printf(" - %s%-4llu %-4s%s| %s%s%s\n",
+                        hpp.color, (unsigned long long)hpp.convert, hpp.unit, RESET,
                         hpp.color, de->d_name, RESET);
                         
                 } else {
-                    printf(" - %s%-9lu%s| %s\n",
+                    printf(" - %s%-9zu%s| %s\n",
                         CYAN, size, RESET,
                         de->d_name);
                 }
@@ -231,15 +231,15 @@ void byteMath(const char *raw) {
     printf("zulu> Results:");
 
     if (val >= GIB) {
-        printf("\n * %s%lu%s %s\n * %lu %s\n\n",
-                CYAN, gib, RESET, UNIT_GIB, mib, UNIT_MIB);
+        printf("\n * %s%llu%s %s\n * %llu %s\n\n",
+                CYAN, (unsigned long long)gib, RESET, UNIT_GIB, (unsigned long long)mib, UNIT_MIB);
     }
     else if (val >= MIB) {
-        printf("\n * %s%lu%s %s\n * %lu %s\n\n",
-                CYAN, mib, RESET, UNIT_MIB, kib, UNIT_KIB);
+        printf("\n * %s%llu%s %s\n * %llu %s\n\n",
+                CYAN, (unsigned long long)mib, RESET, UNIT_MIB, (unsigned long long)kib, UNIT_KIB);
     }
     else if (val >= KIB) {
-        printf(" %lu %s\n", kib, UNIT_KIB);
+        printf(" %llu %s\n", (unsigned long long)kib, UNIT_KIB);
         
     } else {
         printf(" None\n");
@@ -314,8 +314,8 @@ void fileData(const char *path) {
             break;
     }
 
-    printf("\nID of containing device: [%x,%x]\n",
-        major(st.st_dev), minor(st.st_dev));
+    printf("\nID of containing device: [%llu,%llu]\n",
+        (unsigned long long)major(st.st_dev), (unsigned long long)minor(st.st_dev));
     
     printf("\nLast access:        %s", ctime(&st.st_atime));
     printf("Last modification:  %s", ctime(&st.st_mtime));

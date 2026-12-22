@@ -48,11 +48,11 @@ Whether you don't want colors at all or just no Zulu colors, you're covered. The
 
 ## Installation
 
-There is a pre built binary in GitHub releases for comfort, but compliation should be trivial.
+There is a pre-built Linux binary in GitHub releases for comfort, but compliation should be trivial.
 
-I naturally have the `compile.sh` & `Makefile` in root for gcc users. 
-Then drop it in `~/.local/bin` or make a bash alias to the binary for easy access.
+I have the `compile.sh` & `Makefile` in repo root for GCC users.
+After running `make` (or `./compile.sh`) drop the binary into your desired directory on the system path for easy access.
 
 ---
-Feedback, suggestions and contributions are always welcome.
+Feedback, suggestions and complaints are always welcome.
 Licensed under the terms of the GNU [General Public License version 3](https://www.gnu.org/licenses/gpl-3.0.html)
