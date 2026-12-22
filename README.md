@@ -1,6 +1,6 @@
 # Zulu CLI
 
-* **Requirements:** C compiler and a POSIX compliant system.
+* **Requirements:** C compiler and an Unix-like system.
 
 * **Versions:** in [releases](https://github.com/Ivory-Hubert/zulu/releases)
 
