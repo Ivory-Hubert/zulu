@@ -1,6 +1,6 @@
 # Zulu CLI
 
-* **Requirements:** C compiler and a POSIX compliant system, no other dependencies.
+* **Requirements:** C compiler and a POSIX compliant system.
 
 * **Versions:** in [releases](https://github.com/Ivory-Hubert/zulu/releases)
 
@@ -51,7 +51,9 @@ Whether you don't want colors at all or just no Zulu colors, you're covered. The
 There is a pre-built Linux binary in GitHub releases for comfort, but compliation should be trivial.
 
 I have the `compile.sh` & `Makefile` in repo root for GCC users.
-After running `make` (or `./compile.sh`) drop the binary into your desired directory on the system path for easy access.
+
+* Running `make` in repo root will try to place the binary into `~/.local/bin`, if you don't have that it will fall back to the CWD.
+* Running `./compile.sh` in repo root places the binary there, then drop it into your desired directory on your system path for easy access.
 
 ---
 Feedback, suggestions and complaints are always welcome.

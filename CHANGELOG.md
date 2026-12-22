@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 [DA](https://github.com/Ivory-Hubert/Developer-Assistant) assures the format stays consistent.
 
+## [0.2.2] - 2026-12-22
+
+### Changed
+- **Minor UI updates**
+
+Changed the wording in some places and updated the help text.
+
+- **Build process**
+
+Made the build process more user friendly and updated the instructions in the README.
+
+### Fixed
+- **String formatting fix**
+
+After testing on illumos it became apparent that the formatting specifiers had to be made more universal, now Zulu should compile on more Unix-like systems without errors (*and now does on illumos*).
+
+- **Segmentation fault**
+
+Fixed a bug where passing just `--si` or `--color` caused a seg fault, because of a missing argument count check after filtering out global switches.
+
+
 ## [0.2.0] - 2026-06-14
 
 ### Added

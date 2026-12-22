@@ -2,12 +2,19 @@ SHELL = /usr/bin/env bash
 
 .PHONY: clean strip all
 
-CC = gcc
+CC      = gcc
 CCFLAGS = -Wall -Wextra -pedantic -Werror -O2 -flto -MMD -MP
-OUT = ~/.local/bin/zulu
+BIN_NAME  := zulu
+LOCAL_BIN := $(HOME)/.local/bin
 
-SRC = src/zulu.c src/core.c src/ui.c
-OBJ = $(SRC:src/%.c=build/%.o)
+ifneq ($(wildcard $(LOCAL_BIN)),)
+    OUT := $(LOCAL_BIN)/$(BIN_NAME)
+else
+    OUT := ./$(BIN_NAME)
+endif
+
+SRC  = src/zulu.c src/core.c src/ui.c
+OBJ  = $(SRC:src/%.c=build/%.o)
 DEPS = $(OBJ:.o=.d)
 
 all: $(OBJ)

@@ -106,7 +106,7 @@ void display(struct displayParam *dpp, int timer_ms) {
     } else {
         // early exit to not clutter UI
         printf("No regular files found\n");
-        printf("\nDirs: %s%llu%s\n\n",
+        printf("\nSub-dirs: %s%llu%s\n\n",
             CYAN, (unsigned long long)dpp->folder_count, RESET);
 
         exit(0);
@@ -161,9 +161,9 @@ void display(struct displayParam *dpp, int timer_ms) {
     }
     
 
-    printf("\nFiles: %s%llu%s",
+    printf("\nFiles:    %s%llu%s",
         CYAN, (unsigned long long)dpp->file_count, RESET);
-    printf("\nDirs:  %s%llu%s\n",
+    printf("\nSub-dirs: %s%llu%s\n",
         CYAN, (unsigned long long)dpp->folder_count, RESET);
 
         
