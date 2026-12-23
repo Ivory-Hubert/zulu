@@ -23,13 +23,13 @@ int searchFolder(int ui_mode, const char *path) {
         stdoutUI(ui_mode, path);
     }
 
-    char full_path[4096];
+    char full_path[MAX_PATH];
     
     struct fileParam fpp = { 0 };
 
     fpp.min_size = (u64)-1;
-    // to have a base line higher than any normal file size
-    // the moment a real file gets counted its gone, replaced
+    // To have a base line higher than any normal file size
+    // the moment a real file gets counted it's replaced
     
     while ((de = readdir(dr)) != NULL) {
         if (!strcmp(de->d_name, ".") ||
@@ -38,27 +38,55 @@ int searchFolder(int ui_mode, const char *path) {
 
         if (snprintf(full_path, sizeof(full_path), "%s/%s", path, de->d_name)
             >= (int)sizeof(full_path)) {                
-            fprintf(stderr, "zulu> File path too long, terminated.\n");
+            fprintf(stderr, "zulu> File path too long, terminated\n");
             exit(1);
         }
         
         struct stat st;
-        if (stat(full_path, &st) == -1) {
+        if (lstat(full_path, &st) == -1) {
             continue;
         }
 
-        if ((st.st_mode & S_IFMT) == S_IFDIR) {
+		// Handle subdirectories
+        if (S_ISDIR(st.st_mode)) {
             fpp.folder_count++;
 
             if (list_files) {
                 printf("%s%s/%s\n", GREY, de->d_name, RESET);
             }
         }
-        
-        if ((st.st_mode & S_IFMT) != S_IFREG) {
-            continue;
+
+		// Handle symbolic links
+        if (S_ISLNK(st.st_mode)) {
+        	struct stat target_st;
+        	int is_broken = 0;
+
+			fpp.link_count++;
+		
+        	if (stat(full_path, &target_st) != 0) {
+        		fpp.links_broken++;
+        		is_broken = 1;
+        	}
+
+        	if (list_files) {
+	        	char target[MAX_PATH];
+	        	
+	        	ssize_t len = readlink(full_path, target, sizeof(target) - 1);
+
+				if (len != -1 && !is_broken) {
+					target[len] = '\0';
+					printf(" %s%s%s -> %s\n", GREEN, de->d_name, RESET, target);
+				} else {
+					printf(" %s%s%s -> %s%s%s\n", RED, de->d_name, RESET, RED, target, RESET);
+				}
+			}
         }
 
+        // Ignore others
+        if (!S_ISREG(st.st_mode)) {
+            continue;
+        }
+		// Skip pseudo-filesystems
         if ((u64)st.st_size > (1ULL << 40)) {
             printf("zulu%s>%s '%s' skipped\n", RED, RESET, de->d_name);
             continue;
@@ -133,9 +161,6 @@ int searchFolder(int ui_mode, const char *path) {
 
 void sizeMath(struct fileParam *fpp) {
     struct displayParam dpp = { 0 };
-    
-    dpp.file_count   = fpp->file_count;
-    dpp.folder_count = fpp->folder_count;
 
     if (show_blocks) {
         fpp->total_size = fpp->total_size * 512;
@@ -202,8 +227,8 @@ void sizeMath(struct fileParam *fpp) {
     clock_t elapsed = clock() - beginning;
     int timer_ms  = (elapsed * 1000) / CLOCKS_PER_SEC;
     
-    if (lite_mode) liteDisplay(&dpp, timer_ms);
-    display(&dpp, timer_ms);
+    if (lite_mode) liteDisplay(&dpp, fpp, timer_ms);
+    display(&dpp, fpp, timer_ms);
 }
 
 void byteMath(const char *raw) {
@@ -270,15 +295,32 @@ void humanOutput(struct humanParam *hpp, size_t size) {
 
 }
 
-void fileData(const char *path) {
+void fileData(const char *path, int dereference) {
     struct stat st;
+    const char *slash = strrchr(path, '/');
+    const char *fname = slash != NULL ? slash + 1 : path;
 
-    if (stat(path, &st) == -1) {
-        perror("zulu> error");
-        return;
-    }
+	if (dereference) {
+		if (stat(path, &st) == -1) {
+			perror("zulu> error");
+			return;
+		}
+		printf("File: %s\n", fname);
+		
+	} else {
+		char target[MAX_PATH];
+		ssize_t len = readlink(path, target, sizeof(target) - 1);
+	
+		if (lstat(path, &st) == -1) {
+		    perror("zulu> error");
+			return;
+		}
+		if (len != -1) {
+			printf("File: %s -> %s\n", fname, target);
+		}
+	}
 
-    printf("File type: ");
+    printf("Type: ");
     
     switch (st.st_mode & S_IFMT) {
         case S_IFBLK:
@@ -297,9 +339,9 @@ void fileData(const char *path) {
             printf("FIFO/pipe\n");
             break;
             
-        /*case S_IFLNK:
-            printf("symlink\n");
-            break;*/
+        case S_IFLNK:
+            printf("symbolic link\n");
+            break;
             
         case S_IFREG:
             printf("regular file\n");
@@ -314,7 +356,7 @@ void fileData(const char *path) {
             break;
     }
 
-    printf("\nID of containing device: [%llu,%llu]\n",
+    printf("\nDevice ID: [%llu,%llu]\n",
         (unsigned long long)major(st.st_dev), (unsigned long long)minor(st.st_dev));
     
     printf("\nLast access:        %s", ctime(&st.st_atime));
@@ -324,15 +366,14 @@ void fileData(const char *path) {
     printf("Ownership:   UID=%ju   GID=%ju\n",
         (uintmax_t)st.st_uid, (uintmax_t)st.st_gid);
 
-    printf("\nI-node number: %ju\n", (uintmax_t)st.st_ino);
-    printf("Mode:          %jo (octal)\n", (uintmax_t)st.st_mode);
-    printf("Link count:    %ju\n", (uintmax_t)st.st_nlink);
+    printf("\nI-node: %ju\n", (uintmax_t)st.st_ino);
+    printf("Mode:   %jo (octal)\n", (uintmax_t)st.st_mode);
+    printf("Links:  %ju\n", (uintmax_t)st.st_nlink);
 
-    printf("\nPreferred I/O block size: %jd bytes\n",
-        (intmax_t)st.st_blksize);
-    printf("File size:                %jd bytes\n",
+    printf("\nFile size:        %jd bytes\n",
         (intmax_t)st.st_size);
-    printf("Blocks allocated:         %jd\n",
+    printf("Blocks allocated: %jd\n",
         (intmax_t)st.st_blocks);
-    
+    printf("I/O block size:   %jd bytes\n",
+        (intmax_t)st.st_blksize);
 }

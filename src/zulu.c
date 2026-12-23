@@ -115,7 +115,8 @@ int main(int argc, char **argv) {
     else if (strcmp(flag, "-c") == 0) {
         convert(arg_count, arguments);
     }
-    else if (strcmp(flag, "-f") == 0) {
+    else if (strcmp(flag, "-f") == 0 ||
+    		 strcmp(flag, "-fL") == 0) {
         auditFile(arg_count, arguments, cwd);
         
     } else {
@@ -194,25 +195,43 @@ void convert(int argc, char **argv) {
 }
 
 void auditFile(int argc, char **argv, const char *cwd) {
-    // zulu -f <PATH>
-    char file_path[4096];
-    
-    if (argc < 3) {
-        printf("zulu%s>%s No file or path provided\nTry <NAME> for a file in the CWD\n", RED, RESET);
-        return;
-    }
-    
-    if (argv[2][0] == '/') {
-        fileData(argv[2]);
-        return;
-    }
-    
-    if (snprintf(file_path, sizeof(file_path), "%s/%s", cwd, argv[2])
-        >= (int)sizeof(file_path)) {                
-        fprintf(stderr, "zulu> File path too long, terminated.\n");
-        exit(1);
-    }
-    
-    fileData(file_path);
-}
+    // zulu -f(L) <PATH>
+    char file_path[MAX_PATH] = { 0 };
+    char file_name[1024]     = { 0 };
+    int dereference = 0;
 
+	for (int i = 1; i < argc; i++) {
+		if (strcmp(argv[i], "-f") == 0) {
+			continue;
+		}
+		else if (argv[i][0] == '/') {
+			if (snprintf(file_path, sizeof(file_path), "%s", argv[i])
+			    >= (int)sizeof(file_path)) {
+			   	fprintf(stderr, "zulu> File path too long, terminated\n");
+			    return;
+			}			
+		}
+		else if (strcmp(argv[i], "-L") == 0 ||
+				 strcmp(argv[i], "-fL") == 0) {
+			dereference = 1;
+			
+		} else {
+			snprintf(file_name, sizeof(file_name), "%s", argv[i]);
+		}
+	}
+
+    if (file_path[0] == '\0' && file_name[0] == '\0') {
+		printf("zulu%s>%s No file or path provided\nTry <NAME> for a file in the CWD\n", RED, RESET);
+		return;
+	}
+	
+    if (file_name[0] != '\0') {
+	    if (snprintf(file_path, sizeof(file_path), "%s/%s", cwd, file_name)
+	        >= (int)sizeof(file_path)) {                
+	        fprintf(stderr, "zulu> File path too long, terminated\n");
+	        return;
+	    }
+	}
+    
+    fileData(file_path, dereference);
+}

@@ -12,6 +12,8 @@
 #include <sys/sysmacros.h>
 
 
+#define MAX_PATH 4096
+
 #define SHOW_VER 1
 #define SHOW_HELP 2
 #define SHOW_SUM_UI 3
@@ -65,6 +67,8 @@ extern char smallest[1024];
 struct fileParam {
     u64 file_count;
     u64 folder_count;
+    u64 link_count;
+    u64 links_broken;
     u64 total_size;
     u64 min_size;
     u64 max_size;
@@ -83,8 +87,6 @@ struct displayParam {
     u64 total_kb;
     u64 total_mb;
     u64 total_gb;
-    u64 file_count;
-    u64 folder_count;
 };
 
 struct humanParam {
@@ -105,9 +107,9 @@ int searchFolder(int ui_mode, const char *path);
 void sizeMath(struct fileParam *fpp);
 void byteMath(const char *raw);
 void humanOutput(struct humanParam *hpp, size_t size);
-void fileData(const char *path);
+void fileData(const char *path, int dereference);
 
 // ui.c
 void stdoutUI(int mode, const char *path);
-void display(struct displayParam *dpp, int timer_ms);
-void liteDisplay(struct displayParam *dpp, int timer_ms);
+void display(struct displayParam *dpp, struct fileParam *fpp, int timer_ms);
+void liteDisplay(struct displayParam *dpp, struct fileParam *fpp, int timer_ms);

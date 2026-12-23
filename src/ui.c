@@ -24,6 +24,7 @@ static const char usage[] =
     "    -a             Default minimal display, but in allocated sizes\n"
     "    -c  <bytes>    Convert provided bytes and display results\n"
     "    -f  <PATH>     Detailed file stats, for a CWD file or provided file path\n"
+    "        -L     Follow symbolic links\n"
     "    -H, --help     Display this message and exit\n"
     "    -V, --version  Display version number and exit\n"
     "\n"
@@ -40,7 +41,7 @@ static const char usage[] =
     "manipulate color for piping/redirecting output.\n";
     
 static const char version[] = 
-    "zulu 0.2.2\n"
+    "zulu 0.2.3\n"
     "(C) 2026 Ivori Huobolainen\n"
     "Licensed under the GNU GPL v3 or later\n"
     "<https://www.gnu.org/licenses/gpl-3.0.html>\n";
@@ -71,8 +72,8 @@ void stdoutUI(int mode, const char* path) {
     }
 }
 
-void display(struct displayParam *dpp, int timer_ms) {
-    static char mode[12];
+void display(struct displayParam *dpp, struct fileParam *fpp, int timer_ms) {
+    char mode[12];
 
     snprintf(mode, sizeof(mode), "%s",
              show_blocks ? "*Allocated" : "*Apparent");
@@ -106,8 +107,21 @@ void display(struct displayParam *dpp, int timer_ms) {
     } else {
         // early exit to not clutter UI
         printf("No regular files found\n");
-        printf("\nSub-dirs: %s%llu%s\n\n",
-            CYAN, (unsigned long long)dpp->folder_count, RESET);
+        printf("\nSub-dirs: %s%llu%s",
+            CYAN, (unsigned long long)fpp->folder_count, RESET);
+		printf("\nSymlinks: %s%llu%s",
+	        CYAN, (unsigned long long)fpp->link_count, RESET);
+	
+	    if (fpp->links_broken) {
+	    	printf(" (%s%llu%s broken)\n",
+	    		RED, (unsigned long long)fpp->links_broken, RESET);
+	    } else {
+	    	putchar('\n');
+	    }
+	
+    	if (list_files) {
+        	printf("====================\n");
+    	}
 
         exit(0);
     }
@@ -162,11 +176,19 @@ void display(struct displayParam *dpp, int timer_ms) {
     
 
     printf("\nFiles:    %s%llu%s",
-        CYAN, (unsigned long long)dpp->file_count, RESET);
-    printf("\nSub-dirs: %s%llu%s\n",
-        CYAN, (unsigned long long)dpp->folder_count, RESET);
+        CYAN, (unsigned long long)fpp->file_count, RESET);
+    printf("\nSub-dirs: %s%llu%s",
+        CYAN, (unsigned long long)fpp->folder_count, RESET);
+    printf("\nSymlinks: %s%llu%s",
+        CYAN, (unsigned long long)fpp->link_count, RESET);
 
-        
+    if (fpp->links_broken) {
+    	printf(" (%s%llu%s broken)\n",
+    		RED, (unsigned long long)fpp->links_broken, RESET);
+    } else {
+    	putchar('\n');
+    }
+    
     if (timer_ms > 0) {
         printf("\n%s (%s%d%s ms)\n",
             mode, CYAN, timer_ms, RESET);
@@ -183,8 +205,8 @@ void display(struct displayParam *dpp, int timer_ms) {
     exit(0);
 }
 
-void liteDisplay(struct displayParam *dpp, int timer_ms) {
-    static char mode[12];
+void liteDisplay(struct displayParam *dpp, struct fileParam *fpp, int timer_ms) {
+    char mode[12];
 
     snprintf(mode, sizeof(mode), "%s",
              show_blocks ? "*Allocated" : "*Apparent");
@@ -211,8 +233,15 @@ void liteDisplay(struct displayParam *dpp, int timer_ms) {
     }
 
     
-    printf("\nFiles: %llu", (unsigned long long)dpp->file_count);
-    printf("\nDirs:  %llu\n", (unsigned long long)dpp->folder_count);
+    printf("\nFiles:    %llu", (unsigned long long)fpp->file_count);
+    printf("\nSub-dirs: %llu", (unsigned long long)fpp->folder_count);
+    printf("\nSymlinks: %llu", (unsigned long long)fpp->link_count);
+
+    if (fpp->links_broken) {
+    	printf(" (%llu broken)\n", (unsigned long long)fpp->links_broken);
+    } else {
+    	putchar('\n');
+    }
     
     if (timer_ms > 0) {
         printf("\n%s (%d ms)\n", mode, timer_ms);
