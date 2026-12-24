@@ -13,25 +13,25 @@ static const char usage[] =
 	"Usage: zulu [mode] [options] [arguments]\n"
 	"\n"
 	"Modes:\n"
-	"	-s  [PATH]	 Summary of the current or provided directory\n"
-	"		-a	 Show allocated sizes on disk instead\n"
-	"		--ls   Also list the files/directories counted\n"
-	"		--lsu  Directory list with converted file sizes\n"
-	"	-l  [PATH]	 List the current or chosen directory in a table format,\n"
-	"					when piped outputs with no conversion and formatting\n"
-	"		-h	 Convert and print sizes in a more human readable way\n"
+	"    -s  [PATH]     Summary of the current or provided directory\n"
+	"        -a     Show allocated sizes on disk instead\n"
+	"        --ls   Also list the files/directories counted\n"
+	"        --lsu  Directory list with converted file sizes\n"
+	"    -l  [PATH]     List the current or chosen directory in a table format,\n"
+	"                    when piped outputs with no conversion and formatting\n"
+	"        -h     Convert and print sizes in a more human readable way\n"
 	"\n"
 	"Standalone:\n"
-	"	-a			 Default minimal display, but in allocated sizes\n"
-	"	-c  <bytes>	Convert provided bytes and display results\n"
-	"	-f  <PATH>	 Detailed file stats, for a CWD file or provided file path\n"
-	"		-L	 Follow symbolic links\n"
-	"	-H, --help	 Display this message and exit\n"
-	"	-V, --version  Display version number and exit\n"
+	"    -a             Default minimal display, but in allocated sizes\n"
+	"    -c  <bytes>    Convert provided bytes and display results\n"
+	"    -f  <PATH>     Detailed file stats, for a CWD file or provided file path\n"
+	"        -L     Follow symbolic links\n"
+	"    -H, --help     Display this message and exit\n"
+	"    -V, --version  Display version number and exit\n"
 	"\n"
 	"Global options:\n"
-	"		--color	Override the env. var. color state (see below)\n"
-	"		--si	   Show SI units instead (powers of 1000)\n"
+	"        --color    Override the env. var. color state (see below)\n"
+	"        --si       Show SI units instead (powers of 1000)\n"
 	"\n"
 	"If no flags are provided Zulu will display the bare minimum, in apparent sizes.\n"
 	"The optional flags only work as explained above, beyond that flags don't mix,\n"
@@ -40,8 +40,8 @@ static const char usage[] =
 	"Use the 'NO_COLOR' or 'ZULU_NO_COLOR' env. variables to toggle colors,\n"
 	"'--color' will override the option when needed, but there's no need to manually\n"
 	"manipulate color for piping/redirecting output.\n";
-	
-static const char version[] = 
+
+static const char version[] =
 	"zulu 0.2.3\n"
 	"(C) 2026 Ivori Huobolainen\n"
 	"Licensed under the GNU GPL v3 or later\n"
@@ -176,7 +176,7 @@ void display(struct displayParam *dpp, struct fileParam *fpp, int timer_ms) {
 	}
 	
 
-	printf("\nFiles:	%s%llu%s",
+	printf("\nFiles:    %s%llu%s",
 		CYAN, (unsigned long long)fpp->file_count, RESET);
 	printf("\nSub-dirs: %s%llu%s",
 		CYAN, (unsigned long long)fpp->subdir_count, RESET);
@@ -234,7 +234,7 @@ void liteDisplay(struct displayParam *dpp, struct fileParam *fpp, int timer_ms) 
 	}
 
 	
-	printf("\nFiles:	%llu", (unsigned long long)fpp->file_count);
+	printf("\nFiles:    %llu", (unsigned long long)fpp->file_count);
 	printf("\nSub-dirs: %llu", (unsigned long long)fpp->subdir_count);
 	printf("\nSymlinks: %llu", (unsigned long long)fpp->link_count);
 

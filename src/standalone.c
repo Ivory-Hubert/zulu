@@ -107,7 +107,7 @@ void fileAudit(const char *path, int dereference) {
 
 	printf("%s", RESET);
 
-	printf("\nFile size:		%s%jd%s bytes\n",
+	printf("\nFile size:        %s%jd%s bytes\n",
 		BOLD, (intmax_t)st.st_size, RESET);
 	printf("Blocks allocated: %s%jd%s\n",
 		BOLD, (intmax_t)st.st_blocks, RESET);
@@ -117,7 +117,7 @@ void fileAudit(const char *path, int dereference) {
 	printf("\nDevice ID: [%llu,%llu]\n",
 		(unsigned long long)major(st.st_dev), (unsigned long long)minor(st.st_dev));
 	
-	printf("\nLast access:		%s", ctime(&st.st_atime));
+	printf("\nLast access:        %s", ctime(&st.st_atime));
 	printf("Last modification:  %s", ctime(&st.st_mtime));
 	printf("Last status change: %s\n", ctime(&st.st_ctime));
 

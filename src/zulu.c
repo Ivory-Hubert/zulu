@@ -10,13 +10,13 @@
 #include "colored.h"
 
 volatile int no_colors   = 0;
-volatile int is_piped	= 0;
+volatile int is_piped	 = 0;
 volatile int lite_mode   = 0;
 volatile int list_files  = 0;
 volatile int byte_list   = 0;
 volatile int show_blocks = 0;
 volatile int human_sizes = 0;
-volatile int si_units	= 0;
+volatile int si_units	 = 0;
 
 clock_t beginning = { 0 };
 
