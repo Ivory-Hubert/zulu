@@ -13,7 +13,7 @@ else
     OUT := ./$(BIN_NAME)
 endif
 
-SRC  = src/zulu.c src/core.c src/ui.c
+SRC  = src/zulu.c src/core.c src/standalone.c src/interface.c
 OBJ  = $(SRC:src/%.c=build/%.o)
 DEPS = $(OBJ:.o=.d)
 

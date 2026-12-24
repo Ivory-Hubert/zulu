@@ -31,23 +31,6 @@
 #define UNIT_MIB (si_units ? "MB" : "MiB")
 #define UNIT_GIB (si_units ? "GB" : "GiB")
 
-#define ANSI_BOLD   "\x1b[1m"
-#define ANSI_ITALIC "\x1b[3m"
-#define ANSI_RESET  "\x1b[m"
-#define ANSI_YELLOW "\x1b[38;5;222m"
-#define ANSI_GREEN  "\x1b[38;5;78m"
-#define ANSI_CYAN   "\x1b[38;5;14m"
-#define ANSI_GREY   "\x1b[38;5;242m"
-#define ANSI_RED    "\x1b[38;5;160m"
-
-#define ITALIC (is_piped ? "" : ANSI_ITALIC)
-#define RESET  (is_piped ? "" : ANSI_RESET)
-#define YELLOW (is_piped ? "" : no_colors ? ANSI_BOLD   : ANSI_YELLOW)
-#define GREEN  (is_piped ? "" : no_colors ? ANSI_BOLD   : ANSI_GREEN)
-#define CYAN   (is_piped ? "" : no_colors ? ANSI_ITALIC : ANSI_CYAN)
-#define GREY   (is_piped ? "" : no_colors ? ANSI_ITALIC : ANSI_GREY)
-#define RED    (is_piped ? "" : no_colors ? ANSI_BOLD   : ANSI_RED)
-
 
 typedef uint64_t u64;
 
@@ -66,7 +49,7 @@ extern char smallest[1024];
 
 struct fileParam {
     u64 file_count;
-    u64 folder_count;
+    u64 subdir_count;
     u64 link_count;
     u64 links_broken;
     u64 total_size;
@@ -95,7 +78,6 @@ struct humanParam {
     u64 convert;
 };
 
-
 // zulu.c
 void listBytes(int argc, char **argv, const char *cwd);
 void summary(int argc, char **argv, const char *cwd);
@@ -103,13 +85,15 @@ void convert(int argc, char **argv);
 void auditFile(int argc, char **argv, const char *cwd);
 
 // core.c
-int searchFolder(int ui_mode, const char *path);
+int searchDir(const char *path,int ui_mode);
 void sizeMath(struct fileParam *fpp);
-void byteMath(const char *raw);
 void humanOutput(struct humanParam *hpp, size_t size);
-void fileData(const char *path, int dereference);
 
-// ui.c
-void stdoutUI(int mode, const char *path);
+// standalone.c
+void byteMath(const char *raw);
+void fileAudit(const char *path, int dereference);
+
+// interface.c
+void stdoutUI(const char *path, int mode);
 void display(struct displayParam *dpp, struct fileParam *fpp, int timer_ms);
 void liteDisplay(struct displayParam *dpp, struct fileParam *fpp, int timer_ms);
