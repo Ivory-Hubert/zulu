@@ -14,6 +14,7 @@ volatile int is_piped	 = 0;
 volatile int lite_mode   = 0;
 volatile int list_files  = 0;
 volatile int byte_list   = 0;
+volatile int list_broken = 0;
 volatile int show_blocks = 0;
 volatile int human_sizes = 0;
 volatile int si_units	 = 0;
@@ -26,7 +27,7 @@ int main(int argc, char **argv) {
 	char *cwd = NULL;
 
 	if (argc < 2) {
-		printf("zulu> 'zulu --help' for usage\n");
+		message(MSG_PLAIN, "'zulu --help' for usage");
 
 		lite_mode = 1;
 
@@ -96,7 +97,7 @@ int main(int argc, char **argv) {
 
 	
 	if (strcmp(flag, "-a") == 0) {
-		printf("zulu> '%s'\n", cwd);
+		message(MSG_PLAIN, "'%s'", cwd);
 		
 		lite_mode   = 1;
 		show_blocks = 1;
@@ -121,7 +122,7 @@ int main(int argc, char **argv) {
 		auditFile(arg_count, arguments, cwd);
 		
 	} else {
-		fprintf(stderr, "zulu%s>%s Unknown option '%s'\nTry 'zulu --help' for usage\n", RED, RESET, flag);
+		message(MSG_ERR, "Unknown option '%s'\nTry 'zulu --help' for usage", flag);
 	}
 
 	free(cwd);
@@ -130,7 +131,6 @@ int main(int argc, char **argv) {
 
 void listBytes(int argc, char **argv, const char *cwd) {
 	// zulu -l(h) [PATH]
-	int count;
 	byte_list = 1;
 	const char *path = cwd;
 
@@ -147,14 +147,13 @@ void listBytes(int argc, char **argv, const char *cwd) {
 		}
 	}
 
-	count = searchDir(path, SHOW_LIST_UI);
-			
-	printf("\nCount: %d\n", count);
+	searchDir(path, SHOW_LIST_UI);
 }
 
 void summary(int argc, char **argv, const char *cwd) {
 	// zulu -s(a) [opts] [PATH]
 	const char *path = cwd;
+	int ui_mode = SHOW_SUM_UI;
 
 	for (int i = 1; i < argc; i++) {
 		if (strcmp(argv[i], "-s") == 0) {
@@ -165,11 +164,20 @@ void summary(int argc, char **argv, const char *cwd) {
 			show_blocks = 1;
 		}
 		else if (strcmp(argv[i], "--ls") == 0) {
-			list_files = 1;
+			list_files  = 1;
+			list_broken = 0;
+			ui_mode = SHOW_SUM_UI;
 		}
 		else if (strcmp(argv[i], "--lsu") == 0) {
 			list_files  = 1;
+			list_broken = 0;
 			human_sizes = 1;
+			ui_mode = SHOW_SUM_UI;
+		}
+		else if (strcmp(argv[i], "--broken") == 0) {
+			list_broken = 1;
+			list_files  = 0;
+			ui_mode = 0;
 			
 		} else {
 			path = argv[i];
@@ -177,18 +185,18 @@ void summary(int argc, char **argv, const char *cwd) {
 	}
 
 	if (path == NULL || strlen(path) == 0) {
-		fprintf(stderr, "zulu%s>%s No directory provided and CWD is unavailable\n", RED, RESET);
+		message(MSG_ERR, "No directory provided and CWD is unavailable");
 		return;
 	}
 	
-	searchDir(path, SHOW_SUM_UI);
+	searchDir(path, ui_mode);
 }
 
 void convert(int argc, char **argv) {
 	// zulu -c <bytes>
 
 	if (argc < 3) {
-		printf("zulu%s>%s No bytes provided\n", RED, RESET);
+		message(MSG_ERR, "No bytes provided");
 		return;
 	}
 
@@ -198,7 +206,7 @@ void convert(int argc, char **argv) {
 void auditFile(int argc, char **argv, const char *cwd) {
 	// zulu -f(L) <PATH>
 	char file_path[MAX_PATH] = { 0 };
-	char file_name[1024]	 = { 0 };
+	char file_name[1024]     = { 0 };
 	int dereference = 0;
 
 	for (int i = 1; i < argc; i++) {
@@ -208,7 +216,7 @@ void auditFile(int argc, char **argv, const char *cwd) {
 		else if (argv[i][0] == '/') {
 			if (snprintf(file_path, sizeof(file_path), "%s", argv[i])
 				>= (int)sizeof(file_path)) {
-			   	fprintf(stderr, "zulu> File path too long, terminated\n");
+			   	message(MSG_ERR, "File path too long, terminated");
 				return;
 			}			
 		}
@@ -222,14 +230,14 @@ void auditFile(int argc, char **argv, const char *cwd) {
 	}
 
 	if (file_path[0] == '\0' && file_name[0] == '\0') {
-		printf("zulu%s>%s No file or path provided\nTry <NAME> for a file in the CWD\n", RED, RESET);
+		message(MSG_ERR, "No file or path provided\nTry <NAME> for a file in the CWD");
 		return;
 	}
 	
 	if (file_name[0] != '\0') {
 		if (snprintf(file_path, sizeof(file_path), "%s/%s", cwd, file_name)
 			>= (int)sizeof(file_path)) {				
-			fprintf(stderr, "zulu> File path too long, terminated\n");
+			message(MSG_ERR, "File path too long, terminated");
 			return;
 		}
 	}

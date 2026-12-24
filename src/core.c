@@ -13,13 +13,13 @@ char biggest[1024]  = { 0 };
 char smallest[1024] = { 0 };
 
 
-int searchDir(const char *path, int ui_mode) {
+void searchDir(const char *path, int ui_mode) {
 	struct dirent *de;
 	DIR *dr = opendir(path);
 
 	if (dr == NULL) {
 		perror("zulu> error");
-		return 0;
+		return;
 	} else {
 		stdoutUI(path, ui_mode);
 	}
@@ -38,8 +38,8 @@ int searchDir(const char *path, int ui_mode) {
 			continue;
 
 		if (snprintf(full_path, sizeof(full_path), "%s/%s", path, de->d_name)
-			>= (int)sizeof(full_path)) {				
-			fprintf(stderr, "zulu> File path too long, terminated\n");
+			>= (int)sizeof(full_path)) {
+			message(MSG_ERR, "File path too long, terminated");
 			exit(1);
 		}
 		
@@ -69,14 +69,17 @@ int searchDir(const char *path, int ui_mode) {
 				is_broken = 1;
 			}
 
-			if (list_files) {
+			if (list_files || list_broken) {
 				char target[MAX_PATH];
 				
 				ssize_t len = readlink(full_path, target, sizeof(target) - 1);
 
 				if (len != -1 && !is_broken) {
+					if (list_broken) continue;
+					
 					target[len] = '\0';
 					printf(" %s%s%s -> %s\n", GREEN, de->d_name, RESET, target);
+					
 				} else {
 					printf(" %s%s%s -> %s%s%s\n", RED, de->d_name, RESET, RED, target, RESET);
 				}
@@ -89,7 +92,7 @@ int searchDir(const char *path, int ui_mode) {
 		}
 		// Skip pseudo-filesystems
 		if ((u64)st.st_size > (1ULL << 40)) {
-			printf("zulu%s>%s '%s' skipped\n", RED, RESET, de->d_name);
+			printf("'%s%s%s' skipped\n", RED, RESET, de->d_name);
 			continue;
 		}
 
@@ -156,8 +159,20 @@ int searchDir(const char *path, int ui_mode) {
 	}
 
 	closedir(dr);
-	if (!byte_list) sizeMath(&fpp);
-	return fpp.file_count;
+	
+	if (byte_list) {
+		printf("\nCount: %llu\n", (unsigned long long)fpp.file_count);
+		return;
+	}
+	if (list_broken) {
+		if (fpp.links_broken > 0)
+			printf("\nTotal: %llu\n", (unsigned long long)fpp.links_broken);
+		else
+			message(0, "No broken symlinks");
+		return;
+	}
+	
+	sizeMath(&fpp);
 }
 
 void sizeMath(struct fileParam *fpp) {

@@ -8,11 +8,15 @@
 #include <stdint.h>
 #include <time.h>
 #include <errno.h>
+#include <stdarg.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
 
 
 #define MAX_PATH 4096
+
+#define MSG_ERR 1
+#define MSG_PLAIN 2
 
 #define SHOW_VER 1
 #define SHOW_HELP 2
@@ -39,6 +43,7 @@ extern volatile int is_piped;
 extern volatile int lite_mode;
 extern volatile int list_files;
 extern volatile int byte_list;
+extern volatile int list_broken;
 extern volatile int show_blocks;
 extern volatile int human_sizes;
 extern volatile int si_units;
@@ -85,7 +90,7 @@ void convert(int argc, char **argv);
 void auditFile(int argc, char **argv, const char *cwd);
 
 // core.c
-int searchDir(const char *path,int ui_mode);
+void searchDir(const char *path,int ui_mode);
 void sizeMath(struct fileParam *fpp);
 void humanOutput(struct humanParam *hpp, size_t size);
 
@@ -95,5 +100,6 @@ void fileAudit(const char *path, int dereference);
 
 // interface.c
 void stdoutUI(const char *path, int mode);
+void message(int mode, const char *msg, ...);
 void display(struct displayParam *dpp, struct fileParam *fpp, int timer_ms);
 void liteDisplay(struct displayParam *dpp, struct fileParam *fpp, int timer_ms);

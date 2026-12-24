@@ -14,18 +14,19 @@ static const char usage[] =
 	"\n"
 	"Modes:\n"
 	"    -s  [PATH]     Summary of the current or provided directory\n"
-	"        -a     Show allocated sizes on disk instead\n"
-	"        --ls   Also list the files/directories counted\n"
-	"        --lsu  Directory list with converted file sizes\n"
+	"        -a        Show allocated sizes on disk instead\n"
+	"        --ls      Also list the files/directories counted\n"
+	"        --lsu     Directory list with converted file sizes\n"
+	"        --broken  List every broken symlink found\n"
 	"    -l  [PATH]     List the current or chosen directory in a table format,\n"
 	"                    when piped outputs with no conversion and formatting\n"
-	"        -h     Convert and print sizes in a more human readable way\n"
+	"        -h        Convert and print sizes in a more human readable way\n"
 	"\n"
 	"Standalone:\n"
 	"    -a             Default minimal display, but in allocated sizes\n"
 	"    -c  <bytes>    Convert provided bytes and display results\n"
 	"    -f  <PATH>     Detailed file stats, for a CWD file or provided file path\n"
-	"        -L     Follow symbolic links\n"
+	"        -L        Follow symbolic links\n"
 	"    -H, --help     Display this message and exit\n"
 	"    -V, --version  Display version number and exit\n"
 	"\n"
@@ -57,7 +58,7 @@ void stdoutUI(const char* path, int mode) {
 		printf("%s", usage);
 	}
 	else if (mode == SHOW_SUM_UI) {
-		printf("zulu%s>%s '%s'\n", CYAN, RESET, path);
+		message(0, "'%s'", path);
 
 		if (list_files)
 			printf("\n======= %sList%s =======\n", CYAN, RESET);
@@ -67,10 +68,27 @@ void stdoutUI(const char* path, int mode) {
 		printf("Listing: %s\n\n", path);
 
 		if (!is_piped) {
-			printf("  Sizes	 | Files\n");
-			printf(" ------	 |------\n");
+			printf("  Sizes	    | Files\n");
+			printf(" ------	    |------\n");
 		}	
 	}
+}
+
+void message(int mode, const char *msg, ...) {
+	va_list args;
+	va_start(args, msg);
+	const char *cyan = mode == MSG_PLAIN ? "" : CYAN;
+
+	if (mode == MSG_ERR) {
+		fprintf(stderr, "zulu%s>%s ", RED, RESET);
+		vfprintf(stderr, msg, args);
+	} else {
+		printf("zulu%s>%s ", cyan, RESET);
+		vprintf(msg, args);
+	}
+	
+	va_end(args);
+	putchar('\n');
 }
 
 void display(struct displayParam *dpp, struct fileParam *fpp, int timer_ms) {

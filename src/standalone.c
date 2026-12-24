@@ -13,7 +13,7 @@ void byteMath(const char *raw) {
 	}
 
 	if (endptr == raw) {
-		fprintf(stderr, "zulu> No digits found\n");
+		message(MSG_ERR, "No digits found");
 		return;
 	}
 
